@@ -12,7 +12,7 @@ The screenshots use sample battery levels.
 
 ## Install
 
-1. On your phone, [download Better Buds 0.1.0](https://github.com/Lukew-cmd/better-buds/raw/main/download/BetterBuds-0.1.0.apk). Sign in to GitHub if the page isn't found, because this repository is private.
+1. On your phone, [download Better Buds 0.1.0](https://github.com/Lukew-cmd/better-buds/raw/main/download/BetterBuds-0.1.0.apk).
 2. Open the file and allow the install.
 3. Allow **Nearby devices** and **Notifications** when asked.
 
