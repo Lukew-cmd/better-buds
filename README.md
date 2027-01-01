@@ -10,6 +10,12 @@ An Android app for Galaxy Buds3 Pro that fixes two things about Samsung's app: t
 
 The screenshots use sample battery levels.
 
+## Install
+
+1. On your phone, [download Better Buds 0.1.0](https://github.com/Lukew-cmd/better-buds/raw/main/download/BetterBuds-0.1.0.apk). Sign in to GitHub if the page isn't found, because this repository is private.
+2. Open the file and allow the install.
+3. Allow **Nearby devices** and **Notifications** when asked.
+
 ## Before you start: turn off the Samsung app's permissions
 
 The earbuds may accept only one controlling app at a time. If Samsung's Galaxy Buds app is running, it can take the connection and Better Buds can't reach the earbuds. Turning off its permissions helps stop it from doing that.
