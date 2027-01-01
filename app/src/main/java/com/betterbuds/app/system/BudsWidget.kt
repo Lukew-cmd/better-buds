@@ -7,6 +7,8 @@ import android.content.Context
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
 import android.util.SizeF
+import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import com.betterbuds.app.R
 import com.betterbuds.app.core.Battery
@@ -30,15 +32,30 @@ class BudsWidget : AppWidgetProvider() {
             if (ids.isNotEmpty()) m.updateAppWidget(ids, views(c, Buds.state.value))
         }
 
-        fun views(c: Context, s: BudsState) = RemoteViews(
-            mapOf(
-                SizeF(100f, 40f) to layout(c, s, R.layout.widget_small),
-                SizeF(280f, 40f) to layout(c, s, R.layout.widget_row),
-                SizeF(200f, 130f) to layout(c, s, R.layout.widget_full),
-            ),
+        /** A layout for widgets of at least [width] by [height] dp, with the largest noise control buttons that fit. */
+        class Fit(val width: Int, val height: Int, val layout: Int, val button: Int = 0)
+
+        val FITS = listOf(
+            Fit(100, 40, R.layout.widget_row),
+            Fit(100, 70, R.layout.widget_small),
+            Fit(280, 40, R.layout.widget_row, 34),
+            Fit(280, 48, R.layout.widget_row, 39),
+            Fit(310, 56, R.layout.widget_row, 46),
+            Fit(326, 60, R.layout.widget_row, 50),
+            Fit(342, 64, R.layout.widget_row, 54),
+            Fit(366, 70, R.layout.widget_row, 60),
+            Fit(390, 76, R.layout.widget_row, 66),
+            Fit(200, 130, R.layout.widget_full, 42),
+            Fit(250, 146, R.layout.widget_full, 54),
+            Fit(300, 160, R.layout.widget_full, 66),
+            Fit(340, 174, R.layout.widget_full, 76),
         )
 
-        fun layout(c: Context, s: BudsState, id: Int) = RemoteViews(c.packageName, id).apply {
+        fun views(c: Context, s: BudsState) =
+            RemoteViews(FITS.associate { SizeF(it.width.toFloat(), it.height.toFloat()) to layout(c, s, it) })
+
+        fun layout(c: Context, s: BudsState, fit: Fit) = RemoteViews(c.packageName, fit.layout).apply {
+            val id = fit.layout
             setOnClickPendingIntent(android.R.id.background, Notices.openApp(c))
             when (id) {
                 R.layout.widget_row -> {
@@ -64,15 +81,20 @@ class BudsWidget : AppWidgetProvider() {
                     }
                 }
             }
-            if (id != R.layout.widget_small) buttons(c, s)
+            if (fit.button > 0) buttons(c, s, fit.button)
+            else if (id == R.layout.widget_row) setViewVisibility(R.id.buttons, View.GONE)
         }
 
-        private fun RemoteViews.buttons(c: Context, s: BudsState) {
+        private fun RemoteViews.buttons(c: Context, s: BudsState, size: Int) {
+            val pad = (size * 0.10f * c.resources.displayMetrics.density).toInt()
             for ((id, mode) in listOf(
                 R.id.off to NoiseMode.Off, R.id.ambient to NoiseMode.Ambient,
                 R.id.adaptive to NoiseMode.Adaptive, R.id.anc to NoiseMode.Anc,
             )) {
                 val on = s.connected && s.settings?.noise == mode
+                setViewLayoutWidth(id, size.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(id, size.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewPadding(id, pad, pad, pad, pad)
                 setInt(id, "setBackgroundResource", if (on) R.drawable.w_btn_on else R.drawable.w_btn)
                 setColor(id, "setColorFilter", if (on) R.color.w_icon_on else R.color.w_icon)
                 setFloat(id, "setAlpha", if (s.connected) 1f else 0.45f)

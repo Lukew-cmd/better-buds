@@ -131,10 +131,10 @@ class ScreenTest {
         else -> emptyList()
     }
 
-    private fun widget(c: Context, s: BudsState, id: Int, w: Int, h: Int): View {
+    private fun widget(c: Context, s: BudsState, fit: BudsWidget.Companion.Fit, w: Int = fit.width, h: Int = fit.height): View {
         val d = c.resources.displayMetrics.density
         val parent = FrameLayout(c)
-        val v = BudsWidget.layout(c, s, id).apply(c, parent)
+        val v = BudsWidget.layout(c, s, fit).apply(c, parent)
         parent.addView(v)
         parent.measure(
             View.MeasureSpec.makeMeasureSpec((w * d).toInt(), View.MeasureSpec.EXACTLY),
@@ -147,22 +147,30 @@ class ScreenTest {
     private fun checkWidgets(tag: String) {
         val c = app
         val d = c.resources.displayMetrics.density
-        val sizes = listOf(
-            Triple(R.layout.widget_row, 340, 68), Triple(R.layout.widget_row, 280, 52),
-            Triple(R.layout.widget_full, 340, 160), Triple(R.layout.widget_full, 204, 132), Triple(R.layout.widget_small, 160, 76), Triple(R.layout.widget_small, 112, 70),
-        )
+        val sizes = BudsWidget.FITS
         for ((state, s) in listOf("disconnected" to away, "connected" to live, "new" to BudsState())) {
             val pad = (14 * d).toInt()
-            val views = sizes.map { (id, w, h) -> widget(c, s, id, w, h) }
-            val out = Bitmap.createBitmap((368 * d).toInt(), views.sumOf { it.height + pad } + pad, Bitmap.Config.ARGB_8888)
+            val views = sizes.map { widget(c, s, it) }
+            val out = Bitmap.createBitmap((420 * d).toInt(), views.sumOf { it.height + pad } + pad, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(out)
             canvas.drawPaint(Paint().apply { shader = LinearGradient(0f, 0f, out.width.toFloat(), out.height.toFloat(), 0xFF8A6A4A.toInt(), 0xFF2B4A52.toInt(), Shader.TileMode.CLAMP) })
             var y = pad
             views.forEachIndexed { i, v ->
-                val where = "$tag $state ${sizes[i]}"
+                val fit = sizes[i]
+                val where = "$tag $state ${fit.width}x${fit.height}"
                 canvas.save(); canvas.translate(pad.toFloat(), y.toFloat()); v.draw(canvas); canvas.restore()
                 y += v.height + pad
+                if (fit.button > 0) {
+                    val spots = listOf(R.id.off, R.id.ambient, R.id.adaptive, R.id.anc).map { id ->
+                        val b = v.findViewById<View>(id)
+                        assertEquals("$where button size", (fit.button * d).toInt(), minOf(b.width, b.height))
+                        android.graphics.Rect(0, 0, b.width, b.height).also { (v as ViewGroup).offsetDescendantRectToMyCoords(b, it) }
+                    }
+                    for (r in spots) assertTrue("$where button cut off: $r", r.top >= 0 && r.left >= 0 && r.bottom <= v.height && r.right <= v.width)
+                    for ((a, b) in spots.zipWithNext()) assertTrue("$where buttons overlap", a.right <= b.left)
+                }
                 for (t in texts(v)) {
+                    if (fit.layout == R.layout.widget_row) assertTrue("$where '${t.text}' is tiny: ${t.textSize / d}", t.textSize / d >= 10)
                     assertEquals("$where '${t.text}' lines", 1, t.lineCount)
                     val status = t.id == R.id.status || t.id == R.id.levels
                     if (status) {
@@ -192,7 +200,7 @@ class ScreenTest {
 
     @Test fun widgetKeepsBatteryWhenDisconnected() {
         rule.setContent {}
-        val all = texts(widget(app, away, R.layout.widget_row, 340, 68)).joinToString(" ") { it.text }.replace('\u00A0', ' ')
+        val all = texts(widget(app, away, BudsWidget.FITS.first { it.button == 54 })).joinToString(" ") { it.text }.replace('\u00A0', ' ')
         assertEquals("Disconnected L 82  R 79  C 64", all)
     }
 

@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:theme="@style/Theme.BetterBuds"
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_bg"
-    android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="14dp">
-    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="18" android:orientation="horizontal">
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+    android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="6dp" android:paddingEnd="12dp">
+    <LinearLayout android:id="@+id/buttons" android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="horizontal">
+        <FrameLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:paddingHorizontal="1dp">
             <ImageView android:id="@+id/off" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:background="@drawable/w_btn" android:padding="6dp" android:src="@drawable/ic_off" android:tint="@color/w_icon" android:contentDescription="Noise control off"/>
         </FrameLayout>
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <FrameLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:paddingHorizontal="1dp">
             <ImageView android:id="@+id/ambient" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:background="@drawable/w_btn" android:padding="6dp" android:src="@drawable/ic_ambient" android:tint="@color/w_icon" android:contentDescription="Ambient sound"/>
         </FrameLayout>
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <FrameLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:paddingHorizontal="1dp">
             <ImageView android:id="@+id/adaptive" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:background="@drawable/w_btn" android:padding="6dp" android:src="@drawable/ic_adaptive" android:tint="@color/w_icon" android:contentDescription="Adaptive"/>
         </FrameLayout>
-        <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <FrameLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:paddingHorizontal="1dp">
             <ImageView android:id="@+id/anc" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:background="@drawable/w_btn" android:padding="6dp" android:src="@drawable/ic_anc" android:tint="@color/w_icon" android:contentDescription="Noise cancelling"/>
         </FrameLayout>
     </LinearLayout>
-    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="12" android:layout_marginStart="8dp" android:orientation="vertical">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:orientation="vertical">
         <TextView android:id="@+id/status" style="@style/WLine" android:layout_width="match_parent" android:layout_height="20dp" android:gravity="center_vertical" android:text="Disconnected" android:fontFamily="sans-serif-medium" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="15dp" android:autoSizeStepGranularity="0.5dp" android:maxLines="1"/>
         <TextView android:id="@+id/levels" style="@style/WLine" android:layout_width="match_parent" android:layout_height="18dp" android:gravity="center_vertical" android:text="L –  R –  C –" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="13dp" android:autoSizeStepGranularity="0.5dp" android:maxLines="1"/>
     </LinearLayout>
