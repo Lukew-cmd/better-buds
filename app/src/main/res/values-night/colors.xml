@@ -1,0 +1,13 @@
+<resources>
+    <color name="w_bg">#F214181C</color>
+    <color name="w_text">#FFF1F4F6</color>
+    <color name="w_dim">#FFA3AEB6</color>
+    <color name="w_track">#FF333C43</color>
+    <color name="w_btn">#FF262D33</color>
+    <color name="w_btn_on">#FFF1F4F6</color>
+    <color name="w_icon">#FFC6CED4</color>
+    <color name="w_icon_on">#FF14181C</color>
+    <color name="w_left">#FF6FB1FF</color>
+    <color name="w_right">#FFFF9A4D</color>
+    <color name="w_case">#FFC6CED4</color>
+</resources>

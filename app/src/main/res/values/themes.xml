@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.BetterBuds" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/w_bg</item>
+    </style>
+    <style name="WLine">
+        <item name="android:maxLines">1</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/w_text</item>
+    </style>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <color name="launcher_bg">#FF14181C</color>
+    <color name="w_bg">#F2F4F6F7</color>
+    <color name="w_text">#FF14181C</color>
+    <color name="w_dim">#FF5A646C</color>
+    <color name="w_track">#FFD5DBDF</color>
+    <color name="w_btn">#FFE3E8EB</color>
+    <color name="w_btn_on">#FF14181C</color>
+    <color name="w_icon">#FF3B444B</color>
+    <color name="w_icon_on">#FFFFFFFF</color>
+    <color name="w_left">#FF1F6FD6</color>
+    <color name="w_right">#FFC4560B</color>
+    <color name="w_case">#FF5A646C</color>
+</resources>
