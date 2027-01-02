@@ -8,6 +8,7 @@ import android.os.IBinder
 import android.util.Log
 import com.betterbuds.app.core.Buds
 import com.betterbuds.app.core.Link
+import com.betterbuds.app.core.Locator
 import com.betterbuds.app.protocol.NoiseMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +42,11 @@ class BudsService : Service() {
             Buds.state.collectLatest {
                 if (it.link == Link.Disconnected) {
                     // Between retries the link is down but the work is not finished.
-                    while (Buds.busy) delay(500)
+                    // Staying up also lets the phone measure where the earbuds were left.
+                    do {
+                        delay(500)
+                        if (Locator.finishing && !Buds.busy) Notices.savingSpot(this@BudsService)
+                    } while (Buds.busy || Locator.finishing)
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf()
                 } else Notices.show(this@BudsService, it)

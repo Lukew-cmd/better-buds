@@ -45,7 +45,10 @@ import com.betterbuds.app.core.BudsSettings
 import com.betterbuds.app.core.BudsState
 import com.betterbuds.app.core.EqProfile
 import com.betterbuds.app.core.Fit
+import com.betterbuds.app.core.LocationAccess
+import com.betterbuds.app.core.Locator
 import com.betterbuds.app.core.Place
+import com.betterbuds.app.core.SpotState
 import com.betterbuds.app.core.label
 import com.betterbuds.app.protocol.EqPreset
 import com.betterbuds.app.protocol.HoldAction
@@ -235,7 +238,7 @@ fun ControlsTab(s: BudsState) {
 }
 
 @Composable
-fun MoreTab(s: BudsState, actions: Actions) {
+fun MoreTab(s: BudsState, spot: SpotState, actions: Actions) {
     val set = s.settings
     val on = s.connected
     TabTitle("More")
@@ -269,6 +272,12 @@ fun MoreTab(s: BudsState, actions: Actions) {
     Card("Low battery alert") {
         var limit by remember { mutableStateOf(Buds.store.lowAlert) }
         Choices(listOf(0 to "Off", 10 to "10%", 20 to "20%", 30 to "30%"), limit) { limit = it; Buds.store.lowAlert = it }
+    }
+    Card("Location") {
+        Toggle("Save last known location", spot.on, note = "Kept only on this phone. Turning this off deletes it.") {
+            Locator.turn(it)
+            if (it && spot.access == LocationAccess.None) actions.allowLocation()
+        }
     }
     Card("Shortcuts") {
         Note("Put battery and noise control on your home screen. Noise control and Pinch controls are also available as Quick Settings tiles.")
