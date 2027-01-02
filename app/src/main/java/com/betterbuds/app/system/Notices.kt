@@ -60,6 +60,17 @@ object Notices {
         if (allowed(c)) c.getSystemService(NotificationManager::class.java).notify(STATUS_ID, status(c, s))
     }
 
+    /** Shown for the few seconds between the earbuds going away and the service stopping. */
+    fun savingSpot(c: Context) {
+        if (!allowed(c)) return
+        c.getSystemService(NotificationManager::class.java).notify(
+            STATUS_ID,
+            NotificationCompat.Builder(c, STATUS).setSmallIcon(R.drawable.ic_buds).setContentTitle("Disconnected")
+                .setContentText("Saving where your earbuds were last connected").setContentIntent(openApp(c))
+                .setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false).build(),
+        )
+    }
+
     fun lowBattery(c: Context, text: String) {
         if (!allowed(c)) return
         c.getSystemService(NotificationManager::class.java).notify(

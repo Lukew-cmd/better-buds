@@ -3,6 +3,7 @@ package com.betterbuds.app
 import android.app.Application
 import android.content.res.Configuration
 import com.betterbuds.app.core.Buds
+import com.betterbuds.app.core.Locator
 import com.betterbuds.app.system.BudsWidget
 import com.betterbuds.app.system.NoiseTile
 import com.betterbuds.app.system.Notices
@@ -19,7 +20,9 @@ class App : Application() {
         Buds.init(this)
         Notices.createChannels(this)
         Buds.onLowBattery = { Notices.lowBattery(this, it) }
-        CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+        Locator.init(this, scope)
+        scope.launch {
             Buds.state.distinctUntilChangedBy {
                 listOf(it.link, it.name, it.left, it.right, it.case, it.settings?.noise, it.settings?.gestures?.enabled)
             }.collect {

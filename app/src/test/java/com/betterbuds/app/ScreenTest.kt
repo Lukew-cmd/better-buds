@@ -29,9 +29,13 @@ import com.betterbuds.app.core.Battery
 import com.betterbuds.app.core.Buds
 import com.betterbuds.app.core.BudsState
 import com.betterbuds.app.core.Link
+import com.betterbuds.app.core.LocationAccess
+import com.betterbuds.app.core.Locator
 import com.betterbuds.app.core.Place
 import com.betterbuds.app.core.Problem
 import com.betterbuds.app.core.Sample
+import com.betterbuds.app.core.Spot
+import com.betterbuds.app.core.SpotState
 import com.betterbuds.app.protocol.NoiseMode
 import com.betterbuds.app.system.BudsWidget
 import com.betterbuds.app.system.Notices
@@ -83,9 +87,11 @@ class ScreenTest {
         File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun screen(name: String, s: BudsState, tab: Int) {
+    private fun screen(name: String, s: BudsState, tab: Int, then: () -> Unit = {}) {
         Buds.preview(s, history())
         rule.setContent { BetterBudsTheme { AppScreen({}, tab) } }
+        rule.waitForIdle()
+        rule.runOnUiThread(then)
         rule.waitForIdle()
         val v = rule.activity.window.decorView
         rule.runOnUiThread {
@@ -97,6 +103,31 @@ class ScreenTest {
     @Test fun sound() = screen("app-sound", live, 1)
     @Test fun controls() = screen("app-controls", live, 2)
     @Test fun more() = screen("app-more", live, 3)
+    private val spot = Spot(40.78255, -73.96555, 12f, now - 25 * 60_000)
+    private val spotOn = SpotState(on = true, access = LocationAccess.Always, precise = true, spot = spot)
+
+    @Test fun locationShowsWhereTheyWere() {
+        Locator.preview(spotOn)
+        screen("app-location", away, 0) { Locator.preview(spotOn.copy(here = Spot(40.78102, -73.96757, 8f, now))) }
+        rule.onNodeWithText("240 m northeast of you").assertExists()
+        rule.onNodeWithText("Open in maps").performScrollTo().performClick()
+        val sent = shadowOf(app).nextStartedActivity
+        assertEquals("geo:40.782550,-73.965550?q=40.782550,-73.965550(Earbuds)", sent.dataString)
+    }
+
+    @Test fun locationExplainsWhatIsMissing() {
+        Locator.preview(spotOn.copy(access = LocationAccess.WhileOpen, spot = null))
+        screen("app-location-partly", away, 0)
+        rule.onNodeWithText("Change permission").assertExists()
+        rule.runOnUiThread { Locator.preview(spotOn.copy(access = LocationAccess.None, spot = null)) }
+        rule.onNodeWithText("Allow").assertExists()
+        rule.runOnUiThread { Locator.preview(spotOn.copy(phoneLocationOn = false)) }
+        rule.onNodeWithText("Turn on location").assertExists()
+        rule.onNodeWithText("40.78255, -73.96555").assertExists()
+        rule.runOnUiThread { Locator.preview(SpotState()) }
+        rule.onNodeWithText("Turn on").assertExists()
+    }
+
     @Config(qualifiers = "w360dp-h780dp-notnight-xxhdpi")
     @Test fun lightMode() = screen("app-light", live, 0)
 

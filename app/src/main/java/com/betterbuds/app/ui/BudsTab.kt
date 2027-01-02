@@ -50,13 +50,14 @@ import com.betterbuds.app.core.Link
 import com.betterbuds.app.core.Place
 import com.betterbuds.app.core.Problem
 import com.betterbuds.app.core.Sample
+import com.betterbuds.app.core.SpotState
 import com.betterbuds.app.core.clockTime
 import com.betterbuds.app.core.label
 import com.betterbuds.app.core.text
 import com.betterbuds.app.protocol.NoiseMode
 
 @Composable
-fun BudsTab(s: BudsState, history: List<Sample>, actions: Actions) {
+fun BudsTab(s: BudsState, history: List<Sample>, spot: SpotState, actions: Actions) {
     val context = LocalContext.current
     Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp)) {
         Text(s.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -79,6 +80,9 @@ fun BudsTab(s: BudsState, history: List<Sample>, actions: Actions) {
         if (left != null) Note("About ${left / 60} h ${left % 60} min of listening left", Modifier.padding(top = 8.dp))
     }
     if (s.link == Link.Disconnected) ProblemCard(s, actions)
+    // Away from the earbuds, where they are matters more than controls that are greyed out.
+    val spotFirst = s.link == Link.Disconnected && spot.on
+    if (spotFirst) SpotCard(s, spot, actions)
     Card("Noise control") {
         val noise = s.settings?.noise
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).alpha(if (s.connected) 1f else 0.45f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -106,6 +110,7 @@ fun BudsTab(s: BudsState, history: List<Sample>, actions: Actions) {
             if (set.detectConversations) Choices(listOf(0 to "5 s", 1 to "10 s", 2 to "15 s"), set.detectTime) { Buds.detectTime(it) }
         }
     }
+    if (!spotFirst) SpotCard(s, spot, actions)
     if (history.size > 1) Card("Battery, last 24 hours") { Chart(history) }
 }
 

@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -40,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.betterbuds.app.R
 import com.betterbuds.app.core.Buds
+import com.betterbuds.app.core.Locator
+import com.betterbuds.app.core.Spot
 import com.betterbuds.app.system.BudsService
 import com.betterbuds.app.system.BudsWidget
 
@@ -50,6 +53,9 @@ class Actions(
     val bluetooth: () -> Unit,
     val samsungApp: () -> Unit,
     val addWidget: () -> Unit,
+    val allowLocation: () -> Unit,
+    val locationSettings: () -> Unit,
+    val openMap: (Spot) -> Unit,
 )
 
 @Composable
@@ -59,9 +65,10 @@ fun TabTitle(text: String) = Text(
 )
 
 @Composable
-fun AppScreen(onAllow: () -> Unit, startTab: Int = 0) {
+fun AppScreen(onAllow: () -> Unit, startTab: Int = 0, onAllowLocation: () -> Unit = {}) {
     val s by Buds.state.collectAsStateWithLifecycle()
     val history by Buds.history.collectAsStateWithLifecycle()
+    val spot by Locator.state.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(startTab) }
     val context = LocalContext.current
     val actions = Actions(
@@ -71,6 +78,15 @@ fun AppScreen(onAllow: () -> Unit, startTab: Int = 0) {
         samsungApp = { context.open(samsungAppIntent(context)) },
         addWidget = {
             AppWidgetManager.getInstance(context).requestPinAppWidget(ComponentName(context, BudsWidget::class.java), null, null)
+        },
+        allowLocation = onAllowLocation,
+        locationSettings = { context.open(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) },
+        openMap = {
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it.geoUri)))
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(context, "No maps app is installed", Toast.LENGTH_LONG).show()
+            }
         },
     )
     Scaffold(
@@ -91,10 +107,10 @@ fun AppScreen(onAllow: () -> Unit, startTab: Int = 0) {
             ) {
                 Column(Modifier.widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when (tab) {
-                        0 -> BudsTab(s, history, actions)
+                        0 -> BudsTab(s, history, spot, actions)
                         1 -> SoundTab(s)
                         2 -> ControlsTab(s)
-                        else -> MoreTab(s, actions)
+                        else -> MoreTab(s, spot, actions)
                     }
                     Spacer(Modifier.height(12.dp))
                 }
